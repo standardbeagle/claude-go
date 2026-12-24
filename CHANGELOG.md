@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-24
+
+Versions 1.1.0 to 1.3.0 are described in their tags.
+
+### Fixed
+- `Close` on a client, session or transport returns the errors it met; it used to drop them. Closing twice, or after the CLI has ended by itself, is still no error.
+- A failed start returns its cleanup error along with the first one.
+- An interactive session's terminal has its size (24 by 80) from the start, not a moment later.
+- The VCR helper reports a recording it could not write.
+
+### Changed
+- The VCR proxy limits how long it waits for request headers (10 seconds) and asks for TLS 1.2 or newer. New cassette folders are not readable by other users.
+
 ## [1.0.0] - 2025-01-26
 
 ### Added
