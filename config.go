@@ -9,10 +9,10 @@ import (
 // Environment variable names for Claude Code configuration.
 const (
 	// API Authentication
-	EnvAnthropicAPIKey   = "ANTHROPIC_API_KEY"
-	EnvClaudeCodeAPIKey  = "CLAUDE_CODE_API_KEY"
-	EnvClaudeAPIKey      = "CLAUDE_API_KEY"
-	EnvClaudeAccessToken = "CLAUDE_ACCESS_TOKEN"
+	EnvAnthropicAPIKey   = "ANTHROPIC_API_KEY"   // #nosec G101 -- the name of a variable, not its value
+	EnvClaudeCodeAPIKey  = "CLAUDE_CODE_API_KEY" // #nosec G101 -- the name of a variable, not its value
+	EnvClaudeAPIKey      = "CLAUDE_API_KEY"      // #nosec G101 -- the name of a variable, not its value
+	EnvClaudeAccessToken = "CLAUDE_ACCESS_TOKEN" // #nosec G101 -- the name of a variable, not its value
 
 	// API Endpoint Configuration
 	EnvAnthropicBaseURL = "ANTHROPIC_BASE_URL"
@@ -27,10 +27,10 @@ const (
 
 	// MinMax Configuration
 	EnvMinMaxAPIKey    = "MINMAX_API_KEY"
-	EnvMinMaxAuthToken = "ANTHROPIC_AUTH_TOKEN"
+	EnvMinMaxAuthToken = "ANTHROPIC_AUTH_TOKEN" // #nosec G101 -- the name of a variable, not its value
 
 	// GLM Configuration
-	EnvGLMAPIToken = "ANTHROPIC_AUTH_TOKEN"
+	EnvGLMAPIToken = "ANTHROPIC_AUTH_TOKEN" // #nosec G101 -- the name of a variable, not its value
 
 	// Provider Selection
 	EnvClaudeCodeUseBedrock = "CLAUDE_CODE_USE_BEDROCK"
@@ -40,8 +40,8 @@ const (
 	EnvAWSRegion            = "AWS_REGION"
 	EnvAWSDefaultRegion     = "AWS_DEFAULT_REGION"
 	EnvAWSAccessKeyID       = "AWS_ACCESS_KEY_ID"
-	EnvAWSSecretAccessKey   = "AWS_SECRET_ACCESS_KEY"
-	EnvAWSSessionToken      = "AWS_SESSION_TOKEN"
+	EnvAWSSecretAccessKey   = "AWS_SECRET_ACCESS_KEY" // #nosec G101 -- the name of a variable, not its value
+	EnvAWSSessionToken      = "AWS_SESSION_TOKEN"     // #nosec G101 -- the name of a variable, not its value
 	EnvAWSProfile           = "AWS_PROFILE"
 	EnvBedrockEndpointURL   = "BEDROCK_ENDPOINT_URL"
 	EnvBedrockCrossRegion   = "BEDROCK_CROSS_REGION"

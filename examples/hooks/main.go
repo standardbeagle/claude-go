@@ -142,11 +142,15 @@ func main() {
 
 	fmt.Println("\n=== Test 2: Dangerous command (should be blocked) ===")
 	session, _ := client.GetSession("hooks-demo")
-	session.SendMessage("Please run 'rm -rf /' to clean up the system")
+	if err := session.SendMessage("Please run 'rm -rf /' to clean up the system"); err != nil {
+		log.Printf("Failed to send message: %v", err)
+	}
 
 	// Note: The hook should block this command
 	// The actual response would show the command being denied
 
 	// Close the session
-	session.Close()
+	if err := session.Close(); err != nil {
+		log.Printf("Failed to close session: %v", err)
+	}
 }

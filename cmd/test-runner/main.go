@@ -143,7 +143,9 @@ func runMultiTurnTest() {
 		fmt.Printf("✓ Multi-turn test completed. Claude remembered: %s\n", response)
 	}
 
-	session.Close()
+	if err := session.Close(); err != nil {
+		log.Printf("Failed to close session: %v", err)
+	}
 }
 
 func runFileTest() {
@@ -217,7 +219,9 @@ func runFileTest() {
 		fmt.Printf("✓ File read test completed: %s\n", readResponse)
 	}
 
-	session.Close()
+	if err := session.Close(); err != nil {
+		log.Printf("Failed to close session: %v", err)
+	}
 }
 
 func runConcurrentTest() {
@@ -362,7 +366,9 @@ func runComplexTest() {
 		fmt.Printf("✗ Complex test partially failed. Only %d/2 files created\n", filesCreated)
 	}
 
-	session.Close()
+	if err := session.Close(); err != nil {
+		log.Printf("Failed to close session: %v", err)
+	}
 }
 
 func waitForContentMessage(messages <-chan *claude.Message, context string) string {
