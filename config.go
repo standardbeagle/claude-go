@@ -12,7 +12,7 @@ const (
 	EnvAnthropicAPIKey   = "ANTHROPIC_API_KEY"   // #nosec G101 -- the name of a variable, not its value
 	EnvClaudeCodeAPIKey  = "CLAUDE_CODE_API_KEY" // #nosec G101 -- the name of a variable, not its value
 	EnvClaudeAPIKey      = "CLAUDE_API_KEY"      // #nosec G101 -- the name of a variable, not its value
-	EnvClaudeAccessToken = "CLAUDE_ACCESS_TOKEN" // #nosec G101 -- the name of a variable, not its value
+	EnvClaudeAccessToken = "CLAUDE_ACCESS_TOKEN"
 
 	// API Endpoint Configuration
 	EnvAnthropicBaseURL = "ANTHROPIC_BASE_URL"
@@ -26,7 +26,7 @@ const (
 	EnvClaudeBigModel       = "CLAUDE_CODE_BIG_MODEL"
 
 	// MinMax Configuration
-	EnvMinMaxAPIKey    = "MINMAX_API_KEY"
+	EnvMinMaxAPIKey    = "MINMAX_API_KEY"       // #nosec G101 -- the name of a variable, not its value
 	EnvMinMaxAuthToken = "ANTHROPIC_AUTH_TOKEN" // #nosec G101 -- the name of a variable, not its value
 
 	// GLM Configuration
