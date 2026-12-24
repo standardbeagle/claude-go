@@ -9,9 +9,9 @@ import (
 // Environment variable names for Claude Code configuration.
 const (
 	// API Authentication
-	EnvAnthropicAPIKey   = "ANTHROPIC_API_KEY"
-	EnvClaudeCodeAPIKey  = "CLAUDE_CODE_API_KEY"
-	EnvClaudeAPIKey      = "CLAUDE_API_KEY"
+	EnvAnthropicAPIKey   = "ANTHROPIC_API_KEY"   // #nosec G101 -- the name of a variable, not its value
+	EnvClaudeCodeAPIKey  = "CLAUDE_CODE_API_KEY" // #nosec G101 -- the name of a variable, not its value
+	EnvClaudeAPIKey      = "CLAUDE_API_KEY"      // #nosec G101 -- the name of a variable, not its value
 	EnvClaudeAccessToken = "CLAUDE_ACCESS_TOKEN"
 
 	// API Endpoint Configuration
@@ -26,11 +26,11 @@ const (
 	EnvClaudeBigModel       = "CLAUDE_CODE_BIG_MODEL"
 
 	// MinMax Configuration
-	EnvMinMaxAPIKey = "MINMAX_API_KEY"
-	EnvMinMaxAuthToken = "ANTHROPIC_AUTH_TOKEN"
+	EnvMinMaxAPIKey    = "MINMAX_API_KEY"       // #nosec G101 -- the name of a variable, not its value
+	EnvMinMaxAuthToken = "ANTHROPIC_AUTH_TOKEN" // #nosec G101 -- the name of a variable, not its value
 
 	// GLM Configuration
-	EnvGLMAPIToken = "ANTHROPIC_AUTH_TOKEN"
+	EnvGLMAPIToken = "ANTHROPIC_AUTH_TOKEN" // #nosec G101 -- the name of a variable, not its value
 
 	// Provider Selection
 	EnvClaudeCodeUseBedrock = "CLAUDE_CODE_USE_BEDROCK"
@@ -40,8 +40,8 @@ const (
 	EnvAWSRegion            = "AWS_REGION"
 	EnvAWSDefaultRegion     = "AWS_DEFAULT_REGION"
 	EnvAWSAccessKeyID       = "AWS_ACCESS_KEY_ID"
-	EnvAWSSecretAccessKey   = "AWS_SECRET_ACCESS_KEY"
-	EnvAWSSessionToken      = "AWS_SESSION_TOKEN"
+	EnvAWSSecretAccessKey   = "AWS_SECRET_ACCESS_KEY" // #nosec G101 -- the name of a variable, not its value
+	EnvAWSSessionToken      = "AWS_SESSION_TOKEN"     // #nosec G101 -- the name of a variable, not its value
 	EnvAWSProfile           = "AWS_PROFILE"
 	EnvBedrockEndpointURL   = "BEDROCK_ENDPOINT_URL"
 	EnvBedrockCrossRegion   = "BEDROCK_CROSS_REGION"
@@ -83,8 +83,8 @@ const (
 	APIProviderAnthropic APIProvider = "anthropic"
 	APIProviderBedrock   APIProvider = "bedrock"
 	APIProviderVertex    APIProvider = "vertex"
-	APIProviderGLM       APIProvider = "glm"       // ChatGLM / Zhipu AI
-	APIProviderMinMax    APIProvider = "minmax"    // MiniMax
+	APIProviderGLM       APIProvider = "glm"    // ChatGLM / Zhipu AI
+	APIProviderMinMax    APIProvider = "minmax" // MiniMax
 )
 
 // ModelTier represents different model quality/speed tiers.
@@ -506,9 +506,9 @@ const (
 	ModelHaiku  = "haiku"
 
 	// GLM (ChatGLM/Zhipu AI) models
-	ModelGLM4   = "glm-4"
+	ModelGLM4     = "glm-4"
 	ModelGLM4Plus = "glm-4-plus"
-	ModelGLM3_5 = "glm-3-5-turbo"
+	ModelGLM3_5   = "glm-3-5-turbo"
 
 	// MinMax models
 	ModelMinMaxABAB6_5Chat = "minimax-abab6.5-chat"

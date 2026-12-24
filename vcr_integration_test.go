@@ -25,10 +25,10 @@ type IntegrationTestConfig struct {
 
 // IntegrationTestHelper provides VCR-based integration testing
 type IntegrationTestHelper struct {
-	vcr      *VCRServer
-	config   IntegrationTestConfig
-	opts     *AgentOptions
-	cleanup  func()
+	vcr     *VCRServer
+	config  IntegrationTestConfig
+	opts    *AgentOptions
+	cleanup func()
 }
 
 // NewIntegrationTestHelper creates a new integration test helper
@@ -281,10 +281,10 @@ func generateMockResponse(provider string, r *http.Request) string {
 
 // VCRTestCase defines a test case for VCR-based testing
 type VCRTestCase struct {
-	Name        string
-	Prompt      string
-	Setup       func(*IntegrationTestConfig)
-	Assert      func(*testing.T, []MessageType)
+	Name          string
+	Prompt        string
+	Setup         func(*IntegrationTestConfig)
+	Assert        func(*testing.T, []MessageType)
 	SkipRecording bool
 }
 

@@ -1,3 +1,4 @@
+//go:build ignore
 // +build ignore
 
 // This script is used to record VCR cassettes for integration tests.
@@ -21,13 +22,13 @@ const (
 )
 
 var (
-	provider   = flag.String("provider", "anthropic", "API provider (anthropic, minmax, glm)")
-	model      = flag.String("model", "sonnet", "Model to use (haiku, sonnet, opus)")
-	cassette   = flag.String("cassette", "", "Cassette name (required)")
-	apiKey     = flag.String("api-key", "", "API key (required)")
-	baseURL    = flag.String("base-url", "", "Base URL for API")
-	timeout    = flag.Duration("timeout", 60*time.Second, "Request timeout")
-	prompt     = flag.String("prompt", "What is 2+2? Just give me the number.", "Prompt to send")
+	provider = flag.String("provider", "anthropic", "API provider (anthropic, minmax, glm)")
+	model    = flag.String("model", "sonnet", "Model to use (haiku, sonnet, opus)")
+	cassette = flag.String("cassette", "", "Cassette name (required)")
+	apiKey   = flag.String("api-key", "", "API key (required)")
+	baseURL  = flag.String("base-url", "", "Base URL for API")
+	timeout  = flag.Duration("timeout", 60*time.Second, "Request timeout")
+	prompt   = flag.String("prompt", "What is 2+2? Just give me the number.", "Prompt to send")
 )
 
 func main() {
@@ -58,12 +59,12 @@ func main() {
 
 	// Create client with provider settings
 	opts := &claude.AgentOptions{
-		Model:        modelName,
-		BaseURL:      baseURLStr,
-		APIKey:       *apiKey,
+		Model:          modelName,
+		BaseURL:        baseURLStr,
+		APIKey:         *apiKey,
 		PermissionMode: claude.PermissionModeBypassPermission,
-		Interactive:  false,
-		TimeoutSecs:  int(timeout.Seconds()),
+		Interactive:    false,
+		TimeoutSecs:    int(timeout.Seconds()),
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), *timeout)

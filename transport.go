@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -136,6 +137,8 @@ func (t *SubprocessTransport) Connect(ctx context.Context) error {
 
 	t.ctx, t.cancel = context.WithCancel(ctx)
 
+	// #nosec G204 -- running the CLI the caller chose is what this package does;
+	// the arguments go to it directly, never through a shell.
 	t.cmd = exec.CommandContext(t.ctx, t.cliPath, t.args...)
 	t.cmd.Env = t.env
 	if t.workingDir != "" {
@@ -220,16 +223,44 @@ func (t *SubprocessTransport) Close() error {
 	}
 
 	// Close stdin to signal EOF to the subprocess
+	var closeErr error
 	if t.stdin != nil {
-		t.stdin.Close()
+		closeErr = closeOnce(t.stdin)
 	}
 
-	if t.cmd != nil && t.cmd.Process != nil {
-		t.cmd.Process.Kill()
-		t.cmd.Wait()
-	}
+	return errors.Join(closeErr, stopProcess(t.cmd))
+}
 
+// closeOnce closes c; a c that is closed already is no error.
+func closeOnce(c io.Closer) error {
+	if err := c.Close(); err != nil && !errors.Is(err, os.ErrClosed) {
+		return err
+	}
 	return nil
+}
+
+// stopProcess kills a started command and collects it. A process that has ended
+// by itself is no error, nor is one that never started.
+func stopProcess(cmd *exec.Cmd) error {
+	if cmd == nil || cmd.Process == nil {
+		return nil
+	}
+	err := cmd.Process.Kill()
+	if errors.Is(err, os.ErrProcessDone) {
+		err = nil
+	}
+	// #nosec G104 -- it reports the kill above, or that the caller waited already.
+	cmd.Wait()
+	return err
+}
+
+// withCleanup returns err as it is, so callers can still compare its type, unless
+// cleaning up after it failed too.
+func withCleanup(err, cleanup error) error {
+	if cleanup == nil {
+		return err
+	}
+	return errors.Join(err, cleanup)
 }
 
 // IsConnected returns the connection status.
@@ -252,7 +283,7 @@ func (t *SubprocessTransport) SignalInputComplete() error {
 	defer t.mu.RUnlock()
 
 	if t.stdin != nil {
-		return t.stdin.Close()
+		return closeOnce(t.stdin)
 	}
 	return nil
 }

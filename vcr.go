@@ -3,6 +3,7 @@ package claude
 import (
 	"crypto/tls"
 	"fmt"
+	"log"
 	"net"
 	"net/http"
 	"net/http/httputil"
@@ -10,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"time"
 
 	"gopkg.in/dnaeon/go-vcr.v3/cassette"
 	"gopkg.in/dnaeon/go-vcr.v3/recorder"
@@ -113,7 +115,7 @@ func (v *VCRServer) Start() (string, error) {
 
 	// Ensure cassette directory exists
 	cassetteDir := filepath.Dir(v.cassettePath)
-	if err := os.MkdirAll(cassetteDir, 0755); err != nil {
+	if err := os.MkdirAll(cassetteDir, 0o750); err != nil {
 		return "", fmt.Errorf("failed to create cassette directory: %w", err)
 	}
 
@@ -148,8 +150,7 @@ func (v *VCRServer) Start() (string, error) {
 	// Create reverse proxy
 	target, err := url.Parse(v.targetURL)
 	if err != nil {
-		rec.Stop()
-		return "", fmt.Errorf("invalid target URL: %w", err)
+		return "", withCleanup(fmt.Errorf("invalid target URL: %w", err), rec.Stop())
 	}
 
 	proxy := httputil.NewSingleHostReverseProxy(target)
@@ -169,13 +170,13 @@ func (v *VCRServer) Start() (string, error) {
 	// Start HTTP server
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
-		rec.Stop()
-		return "", fmt.Errorf("failed to start listener: %w", err)
+		return "", withCleanup(fmt.Errorf("failed to start listener: %w", err), rec.Stop())
 	}
 	v.listener = listener
 
 	v.server = &http.Server{
-		Handler: proxy,
+		Handler:           proxy,
+		ReadHeaderTimeout: 10 * time.Second,
 	}
 
 	go v.server.Serve(listener)
@@ -290,9 +291,9 @@ func (v *VCRServer) requestMatcher(r *http.Request, i cassette.Request) bool {
 
 // VCRTestHelper provides convenient test setup for VCR-based tests.
 type VCRTestHelper struct {
-	vcr      *VCRServer
-	origEnv  map[string]string
-	envVars  []string
+	vcr     *VCRServer
+	origEnv map[string]string
+	envVars []string
 }
 
 // NewVCRTestHelper creates a test helper that manages VCR and environment.
@@ -324,19 +325,23 @@ func (h *VCRTestHelper) Setup() (cleanup func(), err error) {
 	}
 
 	// Set environment to use VCR
-	os.Setenv(EnvAnthropicBaseURL, baseURL)
+	if err := os.Setenv(EnvAnthropicBaseURL, baseURL); err != nil {
+		return nil, withCleanup(err, h.vcr.Close())
+	}
 
 	cleanup = func() {
 		// Restore original environment
 		for key, val := range h.origEnv {
 			if val == "" {
-				os.Unsetenv(key)
+				os.Unsetenv(key) // #nosec G104 -- fails only for a malformed name; these are constants
 			} else {
-				os.Setenv(key, val)
+				os.Setenv(key, val) // #nosec G104 -- puts back a value read from the same variable
 			}
 		}
-		// Close VCR
-		h.vcr.Close()
+		// Close VCR. This is where a recording is written.
+		if err := h.vcr.Close(); err != nil {
+			log.Printf("claude: closing the VCR: %v", err)
+		}
 	}
 
 	return cleanup, nil
@@ -399,7 +404,7 @@ func NewVCRRecorder(cassettePath string, opts ...VCROption) (*VCRRecorder, error
 
 	// Ensure cassette directory exists
 	cassetteDir := filepath.Dir(cassettePath)
-	if err := os.MkdirAll(cassetteDir, 0755); err != nil {
+	if err := os.MkdirAll(cassetteDir, 0o750); err != nil {
 		return nil, fmt.Errorf("failed to create cassette directory: %w", err)
 	}
 
@@ -502,7 +507,7 @@ func (v *VCRServer) RecordingTransport() http.RoundTripper {
 
 	// Return default transport if not recording
 	return &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: false},
+		TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12},
 	}
 }
 

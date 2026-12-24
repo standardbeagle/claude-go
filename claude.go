@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -252,8 +253,7 @@ func (c *Client) Query(ctx context.Context, req *QueryRequest) (*QueryResponse, 
 	time.Sleep(100 * time.Millisecond)
 
 	if err := session.sendPrompt(req.Prompt); err != nil {
-		session.Close()
-		return nil, fmt.Errorf("failed to send prompt: %w", err)
+		return nil, withCleanup(fmt.Errorf("failed to send prompt: %w", err), session.Close())
 	}
 
 	return &QueryResponse{
@@ -277,9 +277,8 @@ func (c *Client) CloseSession(sessionID string) error {
 	defer c.mu.Unlock()
 
 	if session, exists := c.sessions[sessionID]; exists {
-		session.Close()
 		delete(c.sessions, sessionID)
-		return nil
+		return session.Close()
 	}
 
 	return fmt.Errorf("session %s not found", sessionID)
@@ -290,12 +289,13 @@ func (c *Client) Close() error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
+	var errs []error
 	for sessionID, session := range c.sessions {
-		session.Close()
+		errs = append(errs, session.Close())
 		delete(c.sessions, sessionID)
 	}
 
-	return nil
+	return errors.Join(errs...)
 }
 
 func (c *Client) createSession(ctx context.Context, sessionID string, opts *AgentOptions) (*Session, error) {
@@ -319,6 +319,8 @@ func (c *Client) createSession(ctx context.Context, sessionID string, opts *Agen
 		}
 	}
 
+	// #nosec G204 -- running the CLI the caller chose is what this package does;
+	// the arguments go to it directly, never through a shell.
 	cmd := exec.CommandContext(sessionCtx, cliPath, args...)
 
 	if opts.WorkingDirectory != "" {
@@ -356,18 +358,13 @@ func (c *Client) createSession(ctx context.Context, sessionID string, opts *Agen
 	}
 	cmd.Env = env
 
-	// Start the command with a PTY for interactive sessions
-	ptyFile, err := pty.Start(cmd)
+	// Start the command with a PTY for interactive sessions, sized like a real
+	// terminal.
+	ptyFile, err := pty.StartWithSize(cmd, &pty.Winsize{Rows: 24, Cols: 80})
 	if err != nil {
 		cancel()
 		return nil, NewCLIConnectionError("failed to start CLI with PTY", err)
 	}
-
-	// Set PTY size to mimic a real terminal
-	pty.Setsize(ptyFile, &pty.Winsize{
-		Rows: 24,
-		Cols: 80,
-	})
 
 	// PTY combines stdin/stdout/stderr
 	session := &Session{
@@ -721,18 +718,14 @@ func (s *Session) Close() error {
 	s.cancel()
 
 	// Close PTY (which handles stdin/stdout) or just stdin if not using PTY
+	var closeErr error
 	if s.pty != nil {
-		s.pty.Close()
+		closeErr = closeOnce(s.pty)
 	} else if s.stdin != nil {
-		s.stdin.Close()
+		closeErr = closeOnce(s.stdin)
 	}
 
-	if s.cmd != nil && s.cmd.Process != nil {
-		s.cmd.Process.Kill()
-		s.cmd.Wait()
-	}
-
-	return nil
+	return errors.Join(closeErr, stopProcess(s.cmd))
 }
 
 // Wait waits for the session to complete.
@@ -784,7 +777,9 @@ func Query(ctx context.Context, prompt string, opts *AgentOptions) ([]MessageTyp
 
 	// Signal end of input - this is a no-op in PTY mode since we can't
 	// half-close a PTY without also closing the read side.
-	transport.SignalInputComplete()
+	if err := transport.SignalInputComplete(); err != nil {
+		return nil, err
+	}
 
 	// Parse messages
 	parser := NewStreamParser()
@@ -846,20 +841,21 @@ func NewQueryIterator(ctx context.Context, prompt string, opts *AgentOptions) (*
 	}
 
 	if err := transport.Connect(iterCtx); err != nil {
-		transport.Close()
 		cancel()
-		return nil, err
+		return nil, withCleanup(err, transport.Close())
 	}
 
 	if err := transport.Send([]byte(prompt)); err != nil {
-		transport.Close()
 		cancel()
-		return nil, err
+		return nil, withCleanup(err, transport.Close())
 	}
 
 	// Signal end of input - this is a no-op in PTY mode since we can't
 	// half-close a PTY without also closing the read side.
-	transport.SignalInputComplete()
+	if err := transport.SignalInputComplete(); err != nil {
+		cancel()
+		return nil, withCleanup(err, transport.Close())
+	}
 
 	parser := NewStreamParser()
 	go parser.Parse(iterCtx, transport)

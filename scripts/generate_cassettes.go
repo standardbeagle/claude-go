@@ -1,3 +1,4 @@
+//go:build ignore
 // +build ignore
 
 // CassetteGenerator generates VCR cassettes for integration tests.

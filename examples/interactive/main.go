@@ -47,7 +47,9 @@ func main() {
 
 		if input == "new" {
 			if currentSession != nil {
-				currentSession.Close()
+				if err := currentSession.Close(); err != nil {
+					log.Printf("Failed to close session: %v", err)
+				}
 			}
 			currentSession = nil
 			sessionID = ""
@@ -95,7 +97,9 @@ func main() {
 		} else {
 			if err := currentSession.SendMessage(input); err != nil {
 				log.Printf("Failed to send message: %v", err)
-				currentSession.Close()
+				if err := currentSession.Close(); err != nil {
+					log.Printf("Failed to close session: %v", err)
+				}
 				currentSession = nil
 				sessionID = ""
 				continue
@@ -106,7 +110,9 @@ func main() {
 	}
 
 	if currentSession != nil {
-		currentSession.Close()
+		if err := currentSession.Close(); err != nil {
+			log.Printf("Failed to close session: %v", err)
+		}
 	}
 
 	fmt.Println("Goodbye!")
